@@ -82,8 +82,18 @@
             <div id="signature-box" title="Geser kotak; tarik sudut kanan bawah untuk mengubah ukuran">
               <span>Area tanda tangan</span><i id="resize-handle"></i>
             </div>
+            <div id="stamp-box" hidden title="Geser lingkaran stempel">
+              <span>Stempel HES</span>
+            </div>
           </div>
           <p id="placement-info" class="note"></p>
+          <label class="stamp-toggle">
+            <input type="checkbox" id="stamp-checkbox">
+            Tambahkan stempel Program Studi Hukum Ekonomi Syariah
+          </label>
+          <label id="stamp-size-wrap" hidden>Ukuran stempel
+            <input type="range" id="stamp-size" min="12" max="32" value="20">
+          </label>
           <div class="row">
             <button id="approve-btn" class="primary" disabled>Tandatangani</button>
             <button id="retry-btn" hidden>Kirim ulang email</button>

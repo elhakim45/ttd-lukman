@@ -82,6 +82,7 @@ $("#request-form").addEventListener("submit", async (event) => {
 
 let selected = null;
 let placement = null;
+let stampPlacement = null;
 let previewObjectUrl = null;
 
 function drawBox() {
@@ -95,6 +96,29 @@ function drawBox() {
     `Halaman ${placement.page_index + 1}; keyakinan deteksi ` +
     `${Math.round((placement.confidence || 0) * 100)}%. ` +
     `${(placement.reasons || []).join(" ")} Geser kotak atau tarik sudutnya bila perlu.`;
+  drawStampBox();
+}
+
+function defaultStampPlacement() {
+  if (!placement) return null;
+  const size = Number($("#stamp-size").value) / 100;
+  return {
+    x: Math.min(Math.max(placement.x - size * 0.35, 0.01), 0.99 - size),
+    y: Math.min(Math.max(placement.y + placement.h / 2 - size / 2, 0.01), 0.99 - size),
+    w: size, h: size,
+  };
+}
+function drawStampBox() {
+  const box = $("#stamp-box");
+  const enabled = $("#stamp-checkbox").checked && placement;
+  box.hidden = !enabled;
+  $("#stamp-size-wrap").hidden = !enabled;
+  if (!enabled) return;
+  if (!stampPlacement) stampPlacement = defaultStampPlacement();
+  box.style.left = `${stampPlacement.x * 100}%`;
+  box.style.top = `${stampPlacement.y * 100}%`;
+  box.style.width = `${stampPlacement.w * 100}%`;
+  box.style.aspectRatio = "1";
 }
 
 async function loadRequests() {
@@ -122,6 +146,8 @@ async function selectRequest(item, button) {
   document.querySelectorAll(".request-card").forEach((b) => b.classList.toggle("selected", b === button));
   selected = item;
   placement = item.placement ? { ...item.placement } : null;
+  stampPlacement = null;
+  $("#stamp-checkbox").checked = false;
   const detail = $("#request-detail");
   detail.innerHTML =
     `<strong>${esc(item.name)}</strong> — NIM ${esc(item.nim)}<br>` +
@@ -189,9 +215,45 @@ async function decision(action, payload, confirmText, successText) {
   } catch (error) { showError(result, error); }
 }
 
+$("#stamp-checkbox").addEventListener("change", () => {
+  stampPlacement = $("#stamp-checkbox").checked ? defaultStampPlacement() : null;
+  drawStampBox();
+});
+$("#stamp-size").addEventListener("input", () => {
+  if (!stampPlacement) return;
+  const size = Number($("#stamp-size").value) / 100;
+  stampPlacement.w = size; stampPlacement.h = size;
+  stampPlacement.x = Math.min(stampPlacement.x, 0.99 - size);
+  stampPlacement.y = Math.min(stampPlacement.y, 0.99 - size);
+  drawStampBox();
+});
+(() => {
+  const wrap = $("#preview-wrap");
+  const box = $("#stamp-box");
+  let start = null;
+  box.addEventListener("pointerdown", (event) => {
+    if (!stampPlacement) return;
+    start = { px: event.clientX, py: event.clientY, ...stampPlacement };
+    box.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  box.addEventListener("pointermove", (event) => {
+    if (!start) return;
+    const rect = wrap.getBoundingClientRect();
+    stampPlacement.x = Math.min(Math.max(start.x + (event.clientX - start.px) / rect.width, 0.01), 0.99 - stampPlacement.w);
+    stampPlacement.y = Math.min(Math.max(start.y + (event.clientY - start.py) / rect.height, 0.01), 0.99 - stampPlacement.h);
+    drawStampBox();
+  });
+  box.addEventListener("pointerup", () => { start = null; });
+})();
+
 $("#approve-btn").addEventListener("click", () => decision(
-  "approve", { placement },
-  `Tandatangani berkas ${selected?.name} dan kirim ke ${selected?.email}?`,
+  "approve", {
+    placement,
+    stamp: $("#stamp-checkbox").checked,
+    stamp_placement: $("#stamp-checkbox").checked ? stampPlacement : null,
+  },
+  `Tandatangani berkas ${selected?.name}${$("#stamp-checkbox").checked ? " dengan stempel HES" : ""} dan kirim ke ${selected?.email}?`,
   "Disetujui. Prosesor sedang menandatangani, mengunci PDF, dan mengirim email. " +
   "Muat ulang antrean untuk melihat status selesai/gagal."));
 $("#retry-btn").addEventListener("click", () => decision(
