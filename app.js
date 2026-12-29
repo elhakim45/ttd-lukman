@@ -208,13 +208,15 @@ $("#delete-selected-btn").addEventListener("click", async () => {
       });
       done += 1; checkedIds.delete(id);
     }
+    allRequests = allRequests.filter((item) => !ids.includes(item.id));
+    renderQueue();
     $("#delete-result").textContent = `${done} dari ${ids.length} ajuan terhapus.`;
     if (selected && ids.includes(selected.id)) {
       selected = null;
       $("#preview-wrap").hidden = true;
       $("#request-detail").textContent = "Pilih ajuan untuk ditinjau.";
     }
-    await loadQueue();
+    await loadRequests();
   } catch (error) {
     $("#delete-result").textContent = `Gagal menghapus: ${error.message}`;
   } finally { updateDeleteButton(); }
