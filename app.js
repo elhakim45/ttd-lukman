@@ -202,12 +202,11 @@ $("#delete-selected-btn").addEventListener("click", async () => {
   button.disabled = true;
   let done = 0;
   try {
-    const token = await auth.currentUser.getIdToken();
     for (const id of ids) {
-      const response = await fetch(`${config.workerBaseUrl}/api/requests/${id}/delete`, {
-        method: "POST", headers: { Authorization: `Bearer ${token}` },
+      await api(`/api/requests/${id}/delete`, {
+        method: "POST", headers: await approverHeaders(), body: "{}",
       });
-      if (response.ok) { done += 1; checkedIds.delete(id); }
+      done += 1; checkedIds.delete(id);
     }
     $("#delete-result").textContent = `${done} dari ${ids.length} ajuan terhapus.`;
     if (selected && ids.includes(selected.id)) {
