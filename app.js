@@ -92,6 +92,7 @@ function drawBox() {
   box.style.top = `${placement.y * 100}%`;
   box.style.width = `${placement.w * 100}%`;
   box.style.height = `${placement.h * 100}%`;
+  $("#placement-page").value = placement.page_index + 1;
   $("#placement-info").textContent =
     `Halaman ${placement.page_index + 1}; keyakinan deteksi ` +
     `${Math.round((placement.confidence || 0) * 100)}%. ` +
@@ -217,6 +218,10 @@ async function decision(action, payload, confirmText, successText) {
   } catch (error) { showError(result, error); }
 }
 
+$("#placement-page").addEventListener("change", () => {
+  if (!placement) return;
+  placement.page_index = Math.max(0, Number($("#placement-page").value || 1) - 1);
+});
 $("#stamp-checkbox").addEventListener("change", () => {
   stampPlacement = $("#stamp-checkbox").checked ? defaultStampPlacement() : null;
   drawStampBox();
