@@ -14,6 +14,7 @@
 
   <nav class="tabs" aria-label="Menu">
     <button data-tab="ajukan" class="active">Ajukan</button>
+    <button data-tab="progres">Cek Progres</button>
     <button data-tab="persetujuan">Persetujuan</button>
     <button data-tab="verifikasi">Verifikasi</button>
   </nav>
@@ -42,6 +43,20 @@
       <p id="request-result" role="status"></p>
       <p class="note">Berkas tidak langsung ditandatangani. Ajuan masuk antrean
         persetujuan dan hasil hanya dikirim sesudah disetujui.</p>
+    </section>
+
+    <section id="tab-progres" class="panel">
+      <h2>Cek progres ajuan</h2>
+      <p class="note">Masukkan kode ajuan yang tampil sesudah Anda mengirim
+        berkas, beserta email tujuan hasil yang Anda isi.</p>
+      <form id="track-form">
+        <label>Kode ajuan <input name="code" required maxlength="40"
+          placeholder="AJU-XXXXXX-XXXXXX" autocomplete="off"></label>
+        <label>Email tujuan hasil <input name="email" type="email" required
+          maxlength="160" autocomplete="email"></label>
+        <button type="submit" class="primary">Cek progres</button>
+      </form>
+      <div id="track-result" role="status"></div>
     </section>
 
     <section id="tab-persetujuan" class="panel">
@@ -103,6 +118,10 @@
     <p>Ajuan Anda sudah masuk antrean. Mohon tunggu verifikasi dan
       persetujuan admin. Hasil bertanda tangan akan dikirim ke email yang
       Anda isi.</p>
+    <p>Simpan kode ajuan ini untuk mengecek progres di menu
+      <strong>Cek Progres</strong>:</p>
+    <p class="tracking-code" id="success-tracking-code"></p>
+    <p><button type="button" id="copy-tracking-code">Salin kode ajuan</button></p>
     <form method="dialog">
       <button class="primary">Baik, terima kasih</button>
     </form>

@@ -41,3 +41,9 @@ dialog { border: 0; border-radius: 16px; padding: 26px; max-width: min(440px, 90
 dialog::backdrop { background: rgba(10, 25, 18, .45); }
 dialog h2 { margin-top: 0; color: #14532d; }
 dialog form { justify-items: end; }
+.tracking-code { font-size: 1.35rem; font-weight: 800; letter-spacing: .04em;
+  text-align: center; background: #eef6f1; border: 1px dashed #14532d;
+  border-radius: 10px; padding: 12px; margin: 10px 0; }
+.track-status { margin-top: 18px; background: #eef6f1; border: 1px solid #bcd8c6;
+  border-radius: 12px; padding: 16px; }
+.track-status h3 { margin: 0 0 8px; color: #14532d; }

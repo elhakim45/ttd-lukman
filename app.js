@@ -74,6 +74,7 @@ $("#request-form").addEventListener("submit", async (event) => {
       "Berkas sudah terkirim. Mohon tunggu verifikasi dan persetujuan admin. " +
       "Hasil akan dikirim ke email yang Anda isi.";
     formElement.reset();
+    $("#success-tracking-code").textContent = session.tracking_code || "";
     const dialog = $("#success-dialog");
     if (dialog && typeof dialog.showModal === "function") dialog.showModal();
   } catch (error) { showError(result, error); }
@@ -217,6 +218,55 @@ if (auth) {
     if (user) loadRequests();
   });
 }
+
+$("#copy-tracking-code").addEventListener("click", async () => {
+  const code = $("#success-tracking-code").textContent.trim();
+  if (code) await navigator.clipboard.writeText(code).catch(() => {});
+  $("#copy-tracking-code").textContent = "Kode tersalin";
+});
+
+const TRACK_LABELS = {
+  awaiting_upload: ["Menunggu unggahan", "Berkas belum selesai diunggah."],
+  detecting: ["Sedang diproses sistem", "Sistem sedang memindai posisi tanda tangan."],
+  detect_failed: ["Perlu pemeriksaan admin", "Pemindaian berkas mengalami kendala. Admin akan memeriksa ajuan Anda."],
+  pending_approval: ["Menunggu persetujuan admin", "Ajuan Anda sudah masuk antrean dan menunggu verifikasi serta persetujuan admin."],
+  processing_approval: ["Sedang ditandatangani", "Ajuan disetujui dan berkas sedang ditandatangani."],
+  signed: ["Selesai, hasil terkirim", "Berkas bertanda tangan sudah dikirim ke email Anda. Periksa juga folder spam/promosi."],
+  signed_email_failed: ["Selesai, email bermasalah", "Berkas sudah ditandatangani, tetapi email hasil belum terkirim. Admin akan mengirim ulang."],
+  processing_email_retry: ["Mengirim ulang email hasil", "Email hasil sedang dikirim ulang ke alamat Anda."],
+  processing_rejection: ["Sedang diproses admin", "Keputusan admin sedang diproses."],
+  rejected: ["Belum dapat diproses", "Ajuan Anda belum dapat diproses. Alasan sudah dikirim ke email Anda."],
+  rejected_email_failed: ["Belum dapat diproses", "Ajuan Anda belum dapat diproses."],
+  sign_failed: ["Perlu pemeriksaan admin", "Penandatanganan mengalami kendala teknis. Admin akan memeriksa ajuan Anda."],
+  failed: ["Perlu pemeriksaan admin", "Terjadi kendala teknis. Admin akan memeriksa ajuan Anda."],
+};
+
+$("#track-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const result = $("#track-result");
+  result.textContent = "Memeriksa progres...";
+  try {
+    const params = new URLSearchParams({ code: form.get("code"), email: form.get("email") });
+    const data = await api(`/api/track?${params}`);
+    if (!data.found) {
+      result.innerHTML = `<div class="track-status"><h3>Ajuan tidak ditemukan</h3>
+        <p>Periksa kembali kode ajuan dan email tujuan hasil yang Anda isi.</p></div>`;
+      return;
+    }
+    const [label, description] = TRACK_LABELS[data.status] ||
+      ["Sedang diproses", "Ajuan Anda sedang diproses."];
+    const updated = data.updated_at
+      ? new Date(data.updated_at).toLocaleString("id-ID") : "-";
+    result.innerHTML = `<div class="track-status"><h3>${esc(label)}</h3>
+      <p>${esc(description)}</p>
+      <p><strong>Kode ajuan:</strong> ${esc(data.tracking_code)}<br>
+      <strong>Keperluan:</strong> ${esc(data.purpose || "-")}<br>
+      <strong>Terakhir diperbarui:</strong> ${esc(updated)}</p>
+      ${data.rejection_reason ? `<p><strong>Alasan:</strong> ${esc(data.rejection_reason)}</p>` : ""}
+      </div>`;
+  } catch (error) { showError(result, error); }
+});
 
 $("#verify-form").addEventListener("submit", async (event) => {
   event.preventDefault();
