@@ -105,8 +105,8 @@ function defaultStampPlacement() {
   return {
     // Default: agak ke kanan dan ke bawah, menimpa pangkal tanda tangan
     // tanpa mengambil porsi nama/jabatan di sekitarnya.
-    x: Math.min(Math.max(placement.x + placement.w * 0.02, 0.01), 0.99 - size),
-    y: Math.min(Math.max(placement.y + placement.h - size * 0.62, 0.01), 0.99 - size),
+    x: Math.min(Math.max(placement.x - size * 0.16, 0.01), 0.99 - size),
+    y: Math.min(Math.max(placement.y - size * 0.08, 0.01), 0.99 - size),
     w: size, h: size,
   };
 }
