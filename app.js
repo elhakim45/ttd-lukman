@@ -84,6 +84,8 @@ let selected = null;
 let placement = null;
 let stampPlacement = null;
 let allRequests = [];
+let checkedIds = new Set();
+let visibleIds = [];
 let previewObjectUrl = null;
 
 function drawBox() {
@@ -156,18 +158,68 @@ function renderQueue() {
     : String(b.created_at).localeCompare(String(a.created_at)));
   $("#queue-count").textContent =
     `Menampilkan ${items.length} dari ${allRequests.length} ajuan.`;
+  visibleIds = items.map((item) => item.id);
+  updateDeleteButton();
   list.innerHTML = "";
   if (!items.length) { list.textContent = "Tidak ada ajuan dengan status ini."; return; }
   items.forEach((item) => {
+    const wrap = document.createElement("div");
+    wrap.className = "request-row";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "request-check";
+    check.checked = checkedIds.has(item.id);
+    check.title = "Centang untuk dihapus";
+    check.addEventListener("change", () => {
+      if (check.checked) checkedIds.add(item.id); else checkedIds.delete(item.id);
+      updateDeleteButton();
+    });
     const button = document.createElement("button");
     button.className = "request-card" + (selected?.id === item.id ? " selected" : "");
     button.innerHTML =
       `<strong>${esc(item.name)}</strong> (${esc(item.nim)})<br>` +
       `${esc(item.purpose)}<br><span class="status">${esc(item.status)}</span>`;
     button.addEventListener("click", () => selectRequest(item, button));
-    list.append(button);
+    wrap.append(check, button);
+    list.append(wrap);
   });
 }
+function updateDeleteButton() {
+  const button = $("#delete-selected-btn");
+  button.disabled = checkedIds.size === 0;
+  button.textContent = `Hapus yang dicentang (${checkedIds.size})`;
+}
+$("#select-all-btn").addEventListener("click", () => {
+  const allChecked = visibleIds.length && visibleIds.every((id) => checkedIds.has(id));
+  visibleIds.forEach((id) => allChecked ? checkedIds.delete(id) : checkedIds.add(id));
+  renderQueue();
+});
+$("#delete-selected-btn").addEventListener("click", async () => {
+  const ids = [...checkedIds];
+  if (!ids.length) return;
+  if (!confirm(`Hapus permanen ${ids.length} ajuan yang dicentang? Berkas dan datanya tidak bisa dikembalikan.`)) return;
+  const button = $("#delete-selected-btn");
+  button.disabled = true;
+  let done = 0;
+  try {
+    const token = await currentUser.getIdToken();
+    for (const id of ids) {
+      const response = await fetch(`${config.workerBaseUrl}/api/requests/${id}/delete`, {
+        method: "POST", headers: { Authorization: `Bearer ${token}` },
+      });
+      if (response.ok) { done += 1; checkedIds.delete(id); }
+    }
+    $("#delete-result").textContent = `${done} dari ${ids.length} ajuan terhapus.`;
+    if (selected && ids.includes(selected.id)) {
+      selected = null;
+      $("#preview-wrap").hidden = true;
+      $("#request-detail").textContent = "Pilih ajuan untuk ditinjau.";
+    }
+    await loadQueue();
+  } catch (error) {
+    $("#delete-result").textContent = `Gagal menghapus: ${error.message}`;
+  } finally { updateDeleteButton(); }
+});
 $("#status-filter").addEventListener("change", renderQueue);
 $("#sort-order").addEventListener("change", renderQueue);
 

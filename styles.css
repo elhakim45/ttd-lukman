@@ -96,6 +96,9 @@ input[type="file"] { padding: 10px 12px; }
   font-weight: 500; animation: rise .4s ease both;
 }
 .request-card.selected { outline: 3px solid var(--sky); background: var(--blue-soft); }
+.request-row { display: flex; gap: 10px; align-items: stretch; }
+.request-row .request-card { flex: 1; }
+.request-check { width: 24px; height: 24px; flex: 0 0 auto; align-self: center; accent-color: #b91c1c; }
 .status { font-size: .85em; font-weight: 700; text-transform: uppercase; color: var(--blue); }
 #preview-wrap {
   position: relative; display: inline-block; max-width: 100%;
