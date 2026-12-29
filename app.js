@@ -202,7 +202,7 @@ $("#delete-selected-btn").addEventListener("click", async () => {
   button.disabled = true;
   let done = 0;
   try {
-    const token = await currentUser.getIdToken();
+    const token = await auth.currentUser.getIdToken();
     for (const id of ids) {
       const response = await fetch(`${config.workerBaseUrl}/api/requests/${id}/delete`, {
         method: "POST", headers: { Authorization: `Bearer ${token}` },
