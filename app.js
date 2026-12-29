@@ -48,8 +48,9 @@ document.querySelectorAll("[data-tab]").forEach((button) => {
 
 $("#request-form").addEventListener("submit", async (event) => {
   event.preventDefault();
+  const formElement = event.currentTarget;
   const result = $("#request-result");
-  const form = new FormData(event.currentTarget);
+  const form = new FormData(formElement);
   const file = form.get("file");
   result.textContent = "Mengirim ajuan...";
   try {
@@ -70,9 +71,11 @@ $("#request-form").addEventListener("submit", async (event) => {
       throw new Error(data.error || `Unggahan ditolak (HTTP ${upload.status})`);
     }
     result.textContent =
-      "Ajuan terkirim. Sistem sedang memindai posisi tanda tangan, lalu ajuan " +
-      "menunggu persetujuan. Hasil akan dikirim ke email yang Anda isi.";
-    event.currentTarget.reset();
+      "Berkas sudah terkirim. Mohon tunggu verifikasi dan persetujuan admin. " +
+      "Hasil akan dikirim ke email yang Anda isi.";
+    formElement.reset();
+    const dialog = $("#success-dialog");
+    if (dialog && typeof dialog.showModal === "function") dialog.showModal();
   } catch (error) { showError(result, error); }
 });
 
