@@ -138,6 +138,7 @@ async function loadRequests() {
 }
 
 function statusGroup(status) {
+  if (status === "pending_approval") return "pending_approval";
   if (["signed", "signed_email_failed"].includes(status)) return "signed";
   if (["rejected", "rejected_email_failed", "processing_rejection"].includes(status)) return "rejected";
   if (["detecting", "awaiting_upload", "processing_approval", "processing_email_retry"].includes(status)) return "detecting";
