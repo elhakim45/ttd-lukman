@@ -12,6 +12,7 @@
   --danger: #a61c1c;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0; color: var(--ink);

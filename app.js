@@ -151,6 +151,7 @@ async function selectRequest(item, button) {
   placement = item.placement ? { ...item.placement } : null;
   stampPlacement = null;
   $("#stamp-checkbox").checked = false;
+  $("#reject-reason").value = "";
   const detail = $("#request-detail");
   detail.innerHTML =
     `<strong>${esc(item.name)}</strong> — NIM ${esc(item.nim)}<br>` +
