@@ -72,6 +72,23 @@
       <div class="approval-grid">
         <div>
           <h3>Antrean ajuan</h3>
+          <label>Filter status
+            <select id="status-filter">
+              <option value="pending_approval">Menunggu persetujuan</option>
+              <option value="all">Semua status</option>
+              <option value="detecting">Sedang diproses sistem</option>
+              <option value="signed">Selesai ditandatangani</option>
+              <option value="rejected">Ditolak</option>
+              <option value="failed">Gagal/perlu pemeriksaan</option>
+            </select>
+          </label>
+          <label>Urutkan
+            <select id="sort-order">
+              <option value="newest">Terbaru dulu</option>
+              <option value="oldest">Terlama dulu</option>
+            </select>
+          </label>
+          <p id="queue-count" class="note"></p>
           <div id="request-list"></div>
         </div>
         <div>

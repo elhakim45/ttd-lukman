@@ -83,6 +83,7 @@ $("#request-form").addEventListener("submit", async (event) => {
 let selected = null;
 let placement = null;
 let stampPlacement = null;
+let allRequests = [];
 let previewObjectUrl = null;
 
 function drawBox() {
@@ -129,21 +130,45 @@ async function loadRequests() {
   list.textContent = "Memuat...";
   try {
     const snapshot = await getDocs(query(
-      collection(db, "signature_requests"), orderBy("created_at", "desc"), limit(50)));
-    list.innerHTML = "";
-    if (snapshot.empty) list.textContent = "Belum ada ajuan.";
-    snapshot.forEach((docSnap) => {
-      const item = { id: docSnap.id, ...docSnap.data() };
-      const button = document.createElement("button");
-      button.className = "request-card";
-      button.innerHTML =
-        `<strong>${esc(item.name)}</strong> (${esc(item.nim)})<br>` +
-        `${esc(item.purpose)}<br><span class="status">${esc(item.status)}</span>`;
-      button.addEventListener("click", () => selectRequest(item, button));
-      list.append(button);
-    });
+      collection(db, "signature_requests"), orderBy("created_at", "desc"), limit(100)));
+    allRequests = [];
+    snapshot.forEach((docSnap) => allRequests.push({ id: docSnap.id, ...docSnap.data() }));
+    renderQueue();
   } catch (error) { showError(list, error); }
 }
+
+function statusGroup(status) {
+  if (["signed", "signed_email_failed"].includes(status)) return "signed";
+  if (["rejected", "rejected_email_failed", "processing_rejection"].includes(status)) return "rejected";
+  if (["detecting", "awaiting_upload", "processing_approval", "processing_email_retry"].includes(status)) return "detecting";
+  if (["detect_failed", "sign_failed", "failed"].includes(status)) return "failed";
+  return status;
+}
+function renderQueue() {
+  const list = $("#request-list");
+  const filter = $("#status-filter").value;
+  const sort = $("#sort-order").value;
+  let items = allRequests.filter((item) =>
+    filter === "all" || statusGroup(item.status) === filter);
+  items = [...items].sort((a, b) => sort === "oldest"
+    ? String(a.created_at).localeCompare(String(b.created_at))
+    : String(b.created_at).localeCompare(String(a.created_at)));
+  $("#queue-count").textContent =
+    `Menampilkan ${items.length} dari ${allRequests.length} ajuan.`;
+  list.innerHTML = "";
+  if (!items.length) { list.textContent = "Tidak ada ajuan dengan status ini."; return; }
+  items.forEach((item) => {
+    const button = document.createElement("button");
+    button.className = "request-card" + (selected?.id === item.id ? " selected" : "");
+    button.innerHTML =
+      `<strong>${esc(item.name)}</strong> (${esc(item.nim)})<br>` +
+      `${esc(item.purpose)}<br><span class="status">${esc(item.status)}</span>`;
+    button.addEventListener("click", () => selectRequest(item, button));
+    list.append(button);
+  });
+}
+$("#status-filter").addEventListener("change", renderQueue);
+$("#sort-order").addEventListener("change", renderQueue);
 
 async function selectRequest(item, button) {
   document.querySelectorAll(".request-card").forEach((b) => b.classList.toggle("selected", b === button));

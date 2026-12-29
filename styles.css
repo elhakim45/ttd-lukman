@@ -70,12 +70,12 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow
 form, label { display: grid; gap: 7px; }
 form { gap: 15px; max-width: 640px; }
 label { font-weight: 600; color: var(--navy); font-size: .95rem; }
-input, textarea {
+input, textarea, select {
   width: 100%; border: 1.5px solid var(--line); border-radius: 12px;
   padding: 12px 14px; font: inherit; background: #fbfdff; color: var(--ink);
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
-input:focus, textarea:focus {
+input:focus, textarea:focus, select:focus {
   outline: none; border-color: var(--blue); background: #fff;
   box-shadow: 0 0 0 4px rgba(20, 80, 160, .15);
 }
