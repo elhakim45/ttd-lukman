@@ -103,8 +103,10 @@ function defaultStampPlacement() {
   if (!placement) return null;
   const size = Number($("#stamp-size").value) / 100;
   return {
-    x: Math.min(Math.max(placement.x - size * 0.35, 0.01), 0.99 - size),
-    y: Math.min(Math.max(placement.y + placement.h / 2 - size / 2, 0.01), 0.99 - size),
+    // Default: agak ke kanan dan ke bawah, menimpa pangkal tanda tangan
+    // tanpa mengambil porsi nama/jabatan di sekitarnya.
+    x: Math.min(Math.max(placement.x + placement.w * 0.02, 0.01), 0.99 - size),
+    y: Math.min(Math.max(placement.y + placement.h - size * 0.62, 0.01), 0.99 - size),
     w: size, h: size,
   };
 }
