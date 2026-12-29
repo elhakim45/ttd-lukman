@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layanan Tanda Tangan Lukmanul Hakim</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Layanan Tanda Tangan Lukmanul Hakim</h1>
+    <p>Pengajuan tanda tangan Lukmanul Hakim untuk keperluan mahasiswa.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Menu">
+    <button data-tab="ajukan" class="active">Ajukan</button>
+    <button data-tab="persetujuan">Persetujuan</button>
+    <button data-tab="verifikasi">Verifikasi</button>
+  </nav>
+
+  <main>
+    <p id="setup-warning" class="warning" hidden>
+      Konfigurasi belum diisi. Salin konfigurasi Firebase dan URL Worker ke
+      <code>frontend/config.js</code> sebelum aplikasi digunakan.
+    </p>
+
+    <section id="tab-ajukan" class="panel active">
+      <h2>Ajukan tanda tangan</h2>
+      <form id="request-form">
+        <label>Nama lengkap <input name="name" required maxlength="120" autocomplete="name"></label>
+        <label>NIM <input name="nim" required maxlength="40"></label>
+        <label>Program studi <input name="prodi" required maxlength="120"></label>
+        <label>Email tujuan hasil <input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+        <label>Keperluan <input name="purpose" required maxlength="200"
+          placeholder="Mis. surat keterangan aktif kuliah"></label>
+        <label>Keterangan <textarea name="note" rows="3" maxlength="1000"></textarea></label>
+        <label>Berkas PDF/PNG/JPG (maks. 8 MB)
+          <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg">
+        </label>
+        <button type="submit" class="primary">Kirim ajuan</button>
+      </form>
+      <p id="request-result" role="status"></p>
+      <p class="note">Berkas tidak langsung ditandatangani. Ajuan masuk antrean
+        persetujuan dan hasil hanya dikirim sesudah disetujui.</p>
+    </section>
+
+    <section id="tab-persetujuan" class="panel">
+      <h2>Persetujuan</h2>
+      <p class="note">Hanya akun Google yang masuk allowlist server yang dapat
+        melihat antrean dan menekan Tandatangani.</p>
+      <div class="row">
+        <button id="login-btn" class="primary">Login Google</button>
+        <button id="logout-btn" hidden>Keluar</button>
+        <span id="auth-status"></span>
+        <button id="refresh-btn" hidden>Muat ulang antrean</button>
+      </div>
+      <div class="approval-grid">
+        <div>
+          <h3>Antrean ajuan</h3>
+          <div id="request-list"></div>
+        </div>
+        <div>
+          <h3>Pratinjau dan posisi tanda tangan</h3>
+          <div id="request-detail" class="note">Pilih ajuan untuk ditinjau.</div>
+          <div id="preview-wrap" hidden>
+            <img id="preview-img" alt="Pratinjau halaman tanda tangan">
+            <div id="signature-box" title="Geser kotak; tarik sudut kanan bawah untuk mengubah ukuran">
+              <span>Area tanda tangan</span><i id="resize-handle"></i>
+            </div>
+          </div>
+          <p id="placement-info" class="note"></p>
+          <div class="row">
+            <button id="approve-btn" class="primary" disabled>Tandatangani</button>
+            <button id="retry-btn" hidden>Kirim ulang email</button>
+          </div>
+          <label>Alasan penolakan
+            <textarea id="reject-reason" rows="2" maxlength="1000"></textarea>
+          </label>
+          <button id="reject-btn" class="danger" disabled>Tolak</button>
+          <p id="approval-result" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-verifikasi" class="panel">
+      <h2>Verifikasi dokumen</h2>
+      <form id="verify-form">
+        <label>Kode verifikasi <input name="code" required placeholder="TTD-20261229-ABC123"></label>
+        <label>SHA-256 berkas (opsional) <input name="sha256" maxlength="64"></label>
+        <button type="submit" class="primary">Periksa</button>
+      </form>
+      <pre id="verify-result"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <small>Hasil berupa PDF terkunci: halaman tanda tangan menyatu (flatten),
+      boleh dicetak, salin/edit dikunci. Tangkapan layar/foto tidak dapat
+      dicegah sepenuhnya; keaslian dibuktikan kode verifikasi dan hash.</small>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
